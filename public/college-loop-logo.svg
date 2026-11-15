@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" width="100%" height="100%">
+  <defs>
+    <!-- Background subtle gradient -->
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B132B"/>
+      <stop offset="100%" stop-color="#1C2541"/>
+    </linearGradient>
+
+    <!-- Infinity Loop Gradient 1 -->
+    <linearGradient id="loopGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="50%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+
+    <!-- Infinity Loop Gradient 2 (Accent) -->
+    <linearGradient id="loopGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#93C5FD"/>
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#1E40AF" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded Backdrop Card -->
+  <rect width="800" height="240" rx="24" fill="url(#bgGradient)"/>
+  
+  <!-- Subtle Grid Accent -->
+  <circle cx="130" cy="120" r="90" fill="#1E40AF" opacity="0.15" filter="blur(20px)"/>
+  <circle cx="210" cy="120" r="70" fill="#06B6D4" opacity="0.12" filter="blur(20px)"/>
+
+  <!-- ================= INFINITY LOOP EMBLEM ================= -->
+  <g transform="translate(45, 30)" filter="url(#shadow)">
+    <!-- Outer Glow Ribbon -->
+    <path d="M 85,90 
+             C 50,45 10,45 10,90 
+             C 10,135 50,135 85,90 
+             C 120,45 160,45 160,90 
+             C 160,135 120,135 85,90 Z" 
+          fill="none" 
+          stroke="url(#loopGrad1)" 
+          stroke-width="18" 
+          stroke-linecap="round" 
+          stroke-linejoin="round"/>
+
+    <!-- Dynamic Inner Streamline Loop -->
+    <path d="M 85,90 
+             C 50,45 10,45 10,90 
+             C 10,135 50,135 85,90 
+             C 120,45 160,45 160,90 
+             C 160,135 120,135 85,90 Z" 
+          fill="none" 
+          stroke="url(#loopGrad2)" 
+          stroke-width="6" 
+          stroke-dasharray="14 10"
+          stroke-linecap="round"/>
+
+    <!-- Senior to Junior Pulse Nodes -->
+    <!-- Node A (Senior / Pass-out Node) -->
+    <circle cx="10" cy="90" r="7" fill="#60A5FA" filter="url(#glow)"/>
+    <circle cx="10" cy="90" r="3.5" fill="#FFFFFF"/>
+
+    <!-- Node B (Junior / Incoming Node) -->
+    <circle cx="160" cy="90" r="7" fill="#38BDF8" filter="url(#glow)"/>
+    <circle cx="160" cy="90" r="3.5" fill="#FFFFFF"/>
+
+    <!-- Academic Mortarboard (Graduation Cap) in Center Crossing -->
+    <g transform="translate(85, 78) scale(0.9)">
+      <!-- Cap Diamond -->
+      <polygon points="0,-16 20,-7 0,2 -20,-7" fill="#F8FAFC"/>
+      <!-- Cap Skullcap -->
+      <path d="M -12,-5 L -12,4 C -12,10 12,10 12,4 L 12,-5 Z" fill="#E2E8F0"/>
+      <!-- Tassel -->
+      <path d="M 16,-8 L 22,-2 L 22,10" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="22" cy="11" r="2" fill="#F59E0B"/>
+    </g>
+  </g>
+
+  <!-- ================= TYPOGRAPHY ================= -->
+  <!-- "COLLEGE" -->
+  <text x="245" y="112" 
+        font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" 
+        font-size="46" 
+        font-weight="800" 
+        letter-spacing="-0.5" 
+        fill="#FFFFFF">
+    COLLEGE
+  </text>
+
+  <!-- "LOOP" with electric gradient color -->
+  <text x="460" y="112" 
+        font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" 
+        font-size="46" 
+        font-weight="800" 
+        letter-spacing="-0.5" 
+        fill="url(#loopGrad2)">
+    LOOP
+  </text>
+
+  <!-- Divider Line -->
+  <rect x="245" y="132" width="500" height="2" fill="url(#loopGrad1)" rx="1" opacity="0.6"/>
+
+  <!-- Subtitle / Campus Affiliation -->
+  <g transform="translate(245, 160)">
+    <!-- Small Verified Campus Shield Icon -->
+    <path d="M 0,2 L 7,-3 L 14,2 L 14,8 C 14,13 7,16 7,16 C 7,16 0,13 0,8 Z" 
+          fill="#3B82F6" opacity="0.9"/>
+    <path d="M 4,6 L 6,8 L 10,4" 
+          fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <text x="22" y="12" 
+          font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" 
+          font-size="14" 
+          font-weight="600" 
+          letter-spacing="2.5" 
+          fill="#94A3B8">
+      SIDDAGANGA INSTITUTE OF TECHNOLOGY
+    </text>
+  </g>
+
+  <!-- Badge: Hyperlocal P2P Loop -->
+  <g transform="translate(245, 185)">
+    <rect width="180" height="24" rx="12" fill="#1E40AF" fill-opacity="0.3" stroke="#3B82F6" stroke-width="1"/>
+    <text x="90" y="16" 
+          text-anchor="middle"
+          font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" 
+          font-size="11" 
+          font-weight="700" 
+          letter-spacing="1" 
+          fill="#60A5FA">
+      CIRCULAR CAMPUS ECOSYSTEM
+    </text>
+  </g>
+</svg>
