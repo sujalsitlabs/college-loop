@@ -40,3 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# temp build & generation outputs
+/tmp/
+/thumbs/
+/outputs/
+/extracted_screenshots/
+/presentation_images/
+generate_viva_pdf.py
+insert_images_pptx.py

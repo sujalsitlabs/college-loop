@@ -1,21 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { PageProgressBar } from "@/components/page-progress-bar";
 import { getProfile } from "@/lib/auth";
 import { APP_NAME, CAMPUS_NAME } from "@/lib/constants";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -30,8 +20,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}>
+      <body className="min-h-screen font-sans antialiased bg-background text-foreground">
         <Providers>
+          <PageProgressBar />
           <div className="flex min-h-screen flex-col">
             <SiteHeader profile={profile} />
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>

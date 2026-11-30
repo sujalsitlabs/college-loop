@@ -30,7 +30,10 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isAuthPage = path.startsWith("/login") || path.startsWith("/signup");
+  const isAuthPage =
+    path.startsWith("/login") ||
+    path.startsWith("/signup") ||
+    path.startsWith("/forgot-password");
   const isProtected =
     path.startsWith("/dashboard") ||
     path.startsWith("/sell") ||
@@ -40,6 +43,7 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/support") ||
     path.startsWith("/choose-mode") ||
     path.startsWith("/admin") ||
+    path.startsWith("/reset-password") ||
     path.includes("/buy");
 
   if (!user && isProtected) {

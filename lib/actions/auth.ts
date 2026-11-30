@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { validateUsn } from "@/lib/usn";
@@ -72,4 +73,53 @@ export async function setPreferredMode(mode: "buy" | "sell") {
 
   revalidatePath("/");
   redirect(mode === "sell" ? "/sell" : "/browse");
+}
+
+export async function forgotPasswordAction(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!email) return { error: "Please enter your registered email address." };
+
+  const headerList = await headers();
+  const origin =
+    headerList.get("origin") ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    "https://college-loop-eight.vercel.app";
+
+  const redirectTo = `${origin}/auth/callback?next=/reset-password`;
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo,
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  return {
+    success: true,
+    message: "A password reset link has been sent to your email. Check your inbox and click the link to continue.",
+  };
+}
+
+export async function resetPasswordAction(formData: FormData) {
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirm_password") ?? "");
+
+  if (!password || password.length < 6) {
+    return { error: "New password must be at least 6 characters long." };
+  }
+  if (password !== confirmPassword) {
+    return { error: "Passwords do not match. Please re-enter both passwords." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath("/");
+  redirect("/choose-mode");
 }

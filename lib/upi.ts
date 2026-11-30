@@ -10,14 +10,22 @@ export function buildUpiUri(params: {
   am: number | string;
   tn?: string;
 }) {
-  const search = new URLSearchParams({
-    pa: params.pa,
-    pn: params.pn || "College Loop Seller",
-    am: String(params.am),
-    cu: "INR",
-    tn: params.tn || "College Loop purchase",
-  });
-  return `upi://pay?${search.toString()}`;
+  const cleanPa = params.pa.trim();
+  const cleanPn = (params.pn || "College Loop Seller").replace(/[^a-zA-Z0-9 ]/g, "").slice(0, 30).trim();
+  const cleanTn = (params.tn || "College Loop purchase").replace(/[^a-zA-Z0-9 ]/g, "").slice(0, 30).trim();
+  const numAm = Number(params.am);
+  const formattedAm = !isNaN(numAm) && numAm > 0 ? numAm.toFixed(2) : String(params.am);
+
+  // Standard NPCI UPI URI with %20 encoding for spaces (not + which breaks some UPI switch parsers)
+  const query = [
+    `pa=${encodeURIComponent(cleanPa)}`,
+    `pn=${encodeURIComponent(cleanPn)}`,
+    `am=${encodeURIComponent(formattedAm)}`,
+    `cu=INR`,
+    `tn=${encodeURIComponent(cleanTn)}`,
+  ].join("&");
+
+  return `upi://pay?${query}`;
 }
 
 export function paymentAppLinks(upiUri: string) {

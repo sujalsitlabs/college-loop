@@ -42,15 +42,27 @@ export async function getListings(filters?: {
   q?: string;
   min?: number;
   max?: number;
+  condition?: string;
+  sort?: string;
   status?: string;
   sellerId?: string;
 }): Promise<ListingWithRelations[]> {
   const supabase = await createClient();
-  let query = supabase.from("listings").select("*").order("created_at", { ascending: false });
+  let query = supabase.from("listings").select("*");
+
+  // Sorting
+  if (filters?.sort === "price_asc") {
+    query = query.order("price", { ascending: true });
+  } else if (filters?.sort === "price_desc") {
+    query = query.order("price", { ascending: false });
+  } else {
+    query = query.order("created_at", { ascending: false });
+  }
 
   if (filters?.status) query = query.eq("status", filters.status);
   else if (!filters?.sellerId) query = query.eq("status", "available");
 
+  if (filters?.condition) query = query.eq("condition", filters.condition);
   if (filters?.sellerId) query = query.eq("seller_id", filters.sellerId);
   if (filters?.q) query = query.or(`title.ilike.%${filters.q}%,description.ilike.%${filters.q}%`);
   if (filters?.min != null) query = query.gte("price", filters.min);

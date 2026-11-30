@@ -3,13 +3,20 @@ export const CAMPUS_NAME = "Siddaganga Institute of Technology, Tumakuru";
 export const PRIMARY_COLOR = "#1E40AF";
 
 export const HOSTEL_BLOCKS = [
-  "Block A",
-  "Block B",
-  "Block C",
-  "Block D",
-  "Block E",
-  "Block F",
+  "Lalbahadur Shastri Block",
+  "Basaveshwara Block",
+  "Allamaprabhu Block",
+  "Mahatma Gandhi Block",
+  "Akkamahadevi Block",
   "Day Scholar",
+] as const;
+
+export const CAMPUS_LANDMARKS = [
+  "SIT Main Gate",
+  "SIT Back Gate",
+  "Anna Shop / Juice Centre",
+  "SIT Canteen",
+  "SIT Coffee Shop",
 ] as const;
 
 export const BRANCHES = [
