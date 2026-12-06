@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { ListingStatusBadge } from "@/components/status-badge";
@@ -33,9 +34,17 @@ export default async function SellPage() {
             New and edited listings stay Pending until an admin approves them.
           </p>
         </div>
-        <Button asChild>
-          <Link href="/sell/new">New listing</Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline" className="gap-1.5">
+            <Link href="/messages">
+              <MessageCircle className="h-4 w-4" />
+              <span>Buyer Chats</span>
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/sell/new">New listing</Link>
+          </Button>
+        </div>
       </div>
 
       {!profile.upi_id || !profile.hostel_block ? (

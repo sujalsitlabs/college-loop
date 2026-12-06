@@ -39,6 +39,7 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/sell") ||
     path.startsWith("/wishlist") ||
     path.startsWith("/orders") ||
+    path.startsWith("/messages") ||
     path.startsWith("/profile") ||
     path.startsWith("/support") ||
     path.startsWith("/choose-mode") ||

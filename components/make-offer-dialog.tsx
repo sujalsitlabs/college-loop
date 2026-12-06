@@ -1,7 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { BadgePercent, Check, Copy, MapPin, MessageSquareQuote, Send, Sparkles } from "lucide-react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  BadgePercent,
+  Check,
+  Copy,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  MessageSquareQuote,
+  Sparkles,
+} from "lucide-react";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -13,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { sendOfferInChatAction } from "@/lib/actions/chat";
 import { CAMPUS_LANDMARKS } from "@/lib/constants";
 import { formatINR } from "@/lib/utils";
 
@@ -21,7 +33,6 @@ export function MakeOfferDialog({
   title,
   price,
   sellerName,
-  sellerPhone,
 }: {
   listingId: string;
   title: string;
@@ -29,25 +40,45 @@ export function MakeOfferDialog({
   sellerName?: string;
   sellerPhone?: string;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [offerPrice, setOfferPrice] = useState<number>(Math.round(price * 0.85));
   const [landmark, setLandmark] = useState<string>(CAMPUS_LANDMARKS[0]);
-  const [note, setNote] = useState<string>("Can pick it up today on campus!");
+  const [note, setNote] = useState<string>("");
   const [copied, setCopied] = useState(false);
+  const [pending, startTransition] = useTransition();
 
-  const discountPercent = Math.round(((price - offerPrice) / price) * 100);
+  const discountPercent = price > 0 ? Math.round(((price - offerPrice) / price) * 100) : 0;
 
-  const offerMessage = `Hi ${sellerName ?? "there"}! I saw your "${title}" on College Loop (listed for ${formatINR(price)}). Would you consider an offer of *${formatINR(offerPrice)}*? I can meet you at *${landmark}* on SIT campus. Let me know if that works!`;
+  const offerMessage = note.trim()
+    ? `Hi ${sellerName ?? "there"}! Offered ${formatINR(offerPrice)} for "${title}" (Meet at ${landmark}). Note: ${note.trim()}`
+    : `Hi ${sellerName ?? "there"}! I'd like to offer ${formatINR(offerPrice)} for "${title}" and can meet at ${landmark} on SIT campus.`;
 
-  const handleWhatsApp = () => {
-    const encoded = encodeURIComponent(offerMessage);
-    if (sellerPhone) {
-      const cleanPhone = sellerPhone.replace(/\D/g, "");
-      const phoneWithCountry = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-      window.open(`https://wa.me/${phoneWithCountry}?text=${encoded}`, "_blank");
-    } else {
-      window.open(`https://api.whatsapp.com/send?text=${encoded}`, "_blank");
+  const handleSendInChat = () => {
+    if (!Number.isFinite(offerPrice) || offerPrice <= 0) {
+      toast.error("Enter a valid offer price.");
+      return;
     }
+
+    startTransition(async () => {
+      const result = await sendOfferInChatAction({
+        listingId,
+        offerAmount: offerPrice,
+        pickupLandmark: landmark,
+        note,
+      });
+
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Offer sent to seller in Live Chat!");
+      setOpen(false);
+      if (result.conversationId) {
+        router.push(`/messages/${result.conversationId}`);
+      }
+    });
   };
 
   const handleCopy = () => {
@@ -71,11 +102,11 @@ export function MakeOfferDialog({
       <DialogContent className="max-w-md rounded-2xl p-6">
         <DialogHeader className="space-y-1.5 pb-2">
           <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
-            <Sparkles className="h-4 w-4" /> Campus Price Bargain
+            <Sparkles className="h-4 w-4" /> Inbuilt Campus Negotiation
           </div>
           <DialogTitle className="text-xl font-bold">Make an Offer</DialogTitle>
           <DialogDescription className="text-xs">
-            Propose a fair counter-offer directly to {sellerName ?? "the seller"} for this item.
+            Propose a fair counter-offer directly to {sellerName ?? "the seller"} in College Loop Live Chat.
           </DialogDescription>
         </DialogHeader>
 
@@ -113,7 +144,7 @@ export function MakeOfferDialog({
           </div>
 
           {/* Quick Discount Chips */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted-foreground font-medium">Quick options:</span>
             {[0.9, 0.8, 0.7].map((pct) => {
               const val = Math.round(price * pct);
@@ -148,16 +179,31 @@ export function MakeOfferDialog({
             >
               {CAMPUS_LANDMARKS.map((spot) => (
                 <option key={spot} value={spot}>
-                  📍 {spot}
+                  {spot}
                 </option>
               ))}
             </select>
           </div>
 
+          {/* Optional Note */}
+          <div className="space-y-1.5">
+            <Label htmlFor="offerNote" className="text-xs">
+              Note to Seller (Optional)
+            </Label>
+            <Input
+              id="offerNote"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="e.g., Can pick up after 4 PM today"
+              maxLength={200}
+              className="h-9 rounded-xl text-xs"
+            />
+          </div>
+
           {/* Live Message Preview */}
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground flex items-center gap-1">
-              <MessageSquareQuote className="h-3.5 w-3.5" /> Message to Seller
+              <MessageSquareQuote className="h-3.5 w-3.5" /> Live Chat Preview
             </Label>
             <div className="rounded-xl border border-border/80 bg-muted/40 p-3 text-xs text-foreground/90 leading-relaxed italic">
               &ldquo;{offerMessage}&rdquo;
@@ -165,7 +211,7 @@ export function MakeOfferDialog({
           </div>
 
           {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-2 pt-2">
+          <div className="grid grid-cols-[auto_1fr] gap-2 pt-2">
             <Button
               type="button"
               variant="outline"
@@ -173,16 +219,17 @@ export function MakeOfferDialog({
               className="rounded-xl font-semibold gap-1.5"
             >
               {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
-              <span>{copied ? "Copied" : "Copy Message"}</span>
+              <span>{copied ? "Copied" : "Copy"}</span>
             </Button>
 
             <Button
               type="button"
-              onClick={handleWhatsApp}
-              className="rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-md shadow-emerald-500/20"
+              disabled={pending}
+              onClick={handleSendInChat}
+              className="rounded-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white gap-1.5 shadow-md shadow-blue-500/20"
             >
-              <Send className="h-4 w-4" />
-              <span>Send via WhatsApp</span>
+              {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}
+              <span>{pending ? "Sending..." : "Send Offer in Live Chat"}</span>
             </Button>
           </div>
         </div>

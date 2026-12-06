@@ -111,3 +111,34 @@ export type WishlistItem = {
   listing_id: string;
   created_at: string;
 };
+
+export type MessageType = "text" | "offer";
+
+export type Conversation = {
+  id: string;
+  listing_id: string;
+  buyer_id: string;
+  seller_id: string;
+  last_message_at: string;
+  last_message_preview: string | null;
+  created_at: string;
+};
+
+export type ChatMessage = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  message_type: MessageType;
+  offer_amount: number | null;
+  pickup_landmark: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+
+export type ConversationWithRelations = Conversation & {
+  listing: Listing | null;
+  buyer: PublicProfile | null;
+  seller: PublicProfile | null;
+  unread_count: number;
+};

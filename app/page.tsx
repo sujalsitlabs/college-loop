@@ -230,9 +230,9 @@ export default async function HomePage() {
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-base font-bold text-white shadow-md shadow-indigo-500/20">
               2
             </span>
-            <h3 className="mt-4 font-bold text-foreground">Make an Offer &amp; Chat</h3>
+            <h3 className="mt-4 font-bold text-foreground">Live Chat &amp; Make an Offer</h3>
             <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-              Juniors can use the <strong>Make an Offer</strong> dialog for 10%&ndash;30% discounts and negotiate directly over WhatsApp or call.
+              Juniors can negotiate directly inside College Loop&apos;s <strong>inbuilt Live Chat</strong> and send instant 10%&ndash;30% offers.
             </p>
           </div>
 

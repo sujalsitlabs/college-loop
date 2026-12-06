@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { OrderStatusBadge } from "@/components/status-badge";
 import { ConfirmPaymentButton } from "@/components/confirm-payment-button";
+import { ChatWithSellerButton } from "@/components/chat-with-seller-button";
 import { requireProfile } from "@/lib/auth";
 import { getOrdersForUser } from "@/lib/queries";
 import { formatINR } from "@/lib/utils";
@@ -28,8 +29,14 @@ export default async function OrdersPage() {
                   </Link>
                   <p className="text-sm text-muted-foreground">{formatINR(order.amount)}</p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <OrderStatusBadge status={order.status} />
+                  <ChatWithSellerButton
+                    listingId={order.listing_id}
+                    buyerId={order.buyer_id}
+                    label={role === "Buying" ? "Chat with Seller" : "Chat with Buyer"}
+                    size="sm"
+                  />
                   {order.seller_id === profile.id && order.status === "awaiting_confirmation" ? (
                     <ConfirmPaymentButton orderId={order.id} />
                   ) : null}

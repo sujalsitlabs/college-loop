@@ -8,6 +8,7 @@ import {
   Compass,
   Home,
   MapPin,
+  MessageCircle,
   Phone,
   QrCode,
   Shield,
@@ -19,8 +20,9 @@ import { ListingStatusBadge } from "@/components/status-badge";
 import { WishlistButton } from "@/components/wishlist-button";
 import { ListingGallery, ShareButtons } from "@/components/listing-detail-client";
 import { MakeOfferDialog } from "@/components/make-offer-dialog";
+import { ChatWithSellerButton } from "@/components/chat-with-seller-button";
 import { getProfile } from "@/lib/auth";
-import { getListingById, getWishlistIds } from "@/lib/queries";
+import { getListingById, getListingConversationCount, getWishlistIds } from "@/lib/queries";
 import { CAMPUS_LANDMARKS, CONDITIONS } from "@/lib/constants";
 import { formatINR } from "@/lib/utils";
 
@@ -53,7 +55,12 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
   if (!listing) notFound();
 
   const profile = await getProfile();
-  const wishlisted = profile ? (await getWishlistIds(profile.id)).includes(listing.id) : false;
+  const [wishlisted, sellerChatCount] = await Promise.all([
+    profile ? getWishlistIds(profile.id).then((ids) => ids.includes(listing.id)) : Promise.resolve(false),
+    profile && listing.seller_id === profile.id
+      ? getListingConversationCount(listing.id, profile.id)
+      : Promise.resolve(0),
+  ]);
   const conditionMeta = conditionBadges[listing.condition] || {
     label: listing.condition,
     desc: "Condition specified by seller.",
@@ -217,7 +224,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                   </Button>
 
                   <div className="grid grid-cols-2 gap-2">
-                    {/* Make an Offer Button */}
+                    {/* Make an Offer in Live Chat */}
                     <MakeOfferDialog
                       listingId={listing.id}
                       title={listing.title}
@@ -225,24 +232,32 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                       sellerName={listing.seller?.full_name ?? undefined}
                     />
 
-                    <Button asChild variant="outline" className="rounded-xl font-semibold gap-1.5">
+                    {/* Inbuilt Live Chat */}
+                    <ChatWithSellerButton listingId={listing.id} label="Chat with Seller" />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <WishlistButton listingId={listing.id} active={wishlisted} />
+                    <Button asChild variant="ghost" size="sm" className="rounded-xl text-xs text-muted-foreground gap-1">
                       <Link href={`/listings/${listing.id}/contact`}>
-                        <Phone className="h-4 w-4" />
-                        Call / WhatsApp
+                        <Phone className="h-3.5 w-3.5" />
+                        <span>Seller Phone &amp; Details</span>
                       </Link>
                     </Button>
                   </div>
-
-                  <div className="pt-1">
-                    <WishlistButton listingId={listing.id} active={wishlisted} />
-                  </div>
                 </>
               ) : profile && listing.seller_id === profile.id ? (
-                <div className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-4 text-center text-sm font-semibold text-blue-700 dark:text-blue-300">
-                  This is your listing. Manage it from your seller dashboard.
-                  <div className="mt-3">
+                <div className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-4 text-center text-sm font-semibold text-blue-700 dark:text-blue-300 space-y-3">
+                  <p>This is your listing. Manage it or reply to buyer inquiries.</p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
                     <Button asChild size="sm" variant="outline" className="rounded-lg">
                       <Link href={`/sell/${listing.id}/edit`}>Edit Listing</Link>
+                    </Button>
+                    <Button asChild size="sm" className="rounded-lg gap-1.5">
+                      <Link href="/messages">
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        <span>Buyer Chats{sellerChatCount > 0 ? ` (${sellerChatCount})` : ""}</span>
+                      </Link>
                     </Button>
                   </div>
                 </div>

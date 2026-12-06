@@ -10,6 +10,7 @@ import {
   FileText,
   Heart,
   MapPin,
+  MessageCircle,
   Package,
   PlusCircle,
   Repeat2,
@@ -22,15 +23,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SupportForm } from "@/components/support-form";
 import { SavingsCalculator } from "@/components/savings-calculator";
 import { requireProfile } from "@/lib/auth";
-import { getListings, getOrdersForUser, getMyTickets } from "@/lib/queries";
+import { getListings, getOrdersForUser, getMyTickets, getUnreadMessageCount } from "@/lib/queries";
 import { CAMPUS_LANDMARKS } from "@/lib/constants";
 
 export default async function DashboardPage() {
   const profile = await requireProfile();
-  const [orders, tickets, mine] = await Promise.all([
+  const [orders, tickets, mine, unreadMessages] = await Promise.all([
     getOrdersForUser(profile.id),
     getMyTickets(profile.id),
     getListings({ sellerId: profile.id }),
+    getUnreadMessageCount(profile.id),
   ]);
 
   const openOrders = orders.filter((o) => o.status !== "completed" && o.status !== "cancelled").length;
@@ -73,6 +75,12 @@ export default async function DashboardPage() {
             <Button asChild size="sm" className="rounded-xl bg-white text-blue-900 font-bold hover:bg-blue-50 shadow-md">
               <Link href="/sell/new">
                 <PlusCircle className="h-4 w-4 mr-1" /> Post Item
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="outline" className="rounded-xl border-white/30 text-white hover:bg-white/10">
+              <Link href="/messages">
+                <MessageCircle className="h-4 w-4 mr-1" />
+                Live Chats{unreadMessages > 0 ? ` (${unreadMessages})` : ""}
               </Link>
             </Button>
             <Button asChild size="sm" variant="outline" className="rounded-xl border-white/30 text-white hover:bg-white/10">

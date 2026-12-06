@@ -3,9 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, Moon, PlusCircle, Repeat2, Sun, Sparkles } from "lucide-react";
+import { Menu, MessageCircle, Moon, PlusCircle, Repeat2, Sun, Sparkles } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
@@ -18,21 +18,68 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { signOutAction } from "@/lib/actions/auth";
+import { createClient } from "@/lib/supabase/client";
 import { initials } from "@/lib/utils";
 import type { Profile } from "@/lib/types";
 
 const studentLinks = [
   { href: "/browse", label: "Browse" },
+  { href: "/messages", label: "Messages" },
   { href: "/sell", label: "My Listings" },
   { href: "/wishlist", label: "Wishlist" },
   { href: "/orders", label: "Orders" },
   { href: "/support", label: "Support" },
 ];
 
-export function SiteHeader({ profile }: { profile: Profile | null }) {
+export function SiteHeader({
+  profile,
+  unreadMessages = 0,
+}: {
+  profile: Profile | null;
+  unreadMessages?: number;
+}) {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(unreadMessages);
+
+  useEffect(() => {
+    setUnreadCount(unreadMessages);
+  }, [unreadMessages]);
+
+  useEffect(() => {
+    if (!profile?.id) return;
+    const supabase = createClient();
+
+    const refreshUnread = async () => {
+      const { data: convs } = await supabase
+        .from("conversations")
+        .select("id")
+        .or(`buyer_id.eq.${profile.id},seller_id.eq.${profile.id}`);
+      if (!convs?.length) {
+        setUnreadCount(0);
+        return;
+      }
+      const { count } = await supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .in("conversation_id", convs.map((c) => c.id as string))
+        .neq("sender_id", profile.id)
+        .is("read_at", null);
+      setUnreadCount(count ?? 0);
+    };
+
+    const channel = supabase
+      .channel(`header-unread-${profile.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        void refreshUnread();
+      })
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [profile?.id]);
 
   const links = profile
     ? profile.role === "admin"
@@ -84,13 +131,18 @@ export function SiteHeader({ profile }: { profile: Profile | null }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-primary/10 font-semibold text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                {link.label}
+                <span>{link.label}</span>
+                {link.href === "/messages" && unreadCount > 0 && (
+                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                    {unreadCount}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -151,6 +203,19 @@ export function SiteHeader({ profile }: { profile: Profile | null }) {
                   <Link href="/dashboard" className="flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-blue-500" />
                     <span>Student Dashboard</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="cursor-pointer">
+                  <Link href="/messages" className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2">
+                      <MessageCircle className="h-4 w-4 text-emerald-500" />
+                      <span>Messages &amp; Chats</span>
+                    </span>
+                    {unreadCount > 0 && (
+                      <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        {unreadCount}
+                      </span>
+                    )}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className="cursor-pointer">
@@ -226,9 +291,14 @@ export function SiteHeader({ profile }: { profile: Profile | null }) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="flex items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
                   >
-                    {link.label}
+                    <span>{link.label}</span>
+                    {link.href === "/messages" && unreadCount > 0 && (
+                      <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        {unreadCount}
+                      </span>
+                    )}
                   </Link>
                 ))}
                 {profile ? (

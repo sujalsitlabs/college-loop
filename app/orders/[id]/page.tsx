@@ -4,6 +4,7 @@ import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { OrderStatusBadge } from "@/components/status-badge";
 import { ConfirmPaymentButton } from "@/components/confirm-payment-button";
+import { ChatWithSellerButton } from "@/components/chat-with-seller-button";
 import { formatINR } from "@/lib/utils";
 import type { Order } from "@/lib/types";
 
@@ -35,11 +36,21 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </div>
       ) : null}
       {isSeller && typed.status === "awaiting_confirmation" ? <ConfirmPaymentButton orderId={typed.id} /> : null}
-      {isBuyer && typed.status === "awaiting_payment" ? (
-        <Link href={`/listings/${typed.listing_id}/buy`} className="text-sm text-primary underline">
-          Continue to payment
-        </Link>
-      ) : null}
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        {(isBuyer || isSeller) && (
+          <ChatWithSellerButton
+            listingId={typed.listing_id}
+            buyerId={typed.buyer_id}
+            label={isBuyer ? "Chat with Seller" : "Chat with Buyer"}
+            size="sm"
+          />
+        )}
+        {isBuyer && typed.status === "awaiting_payment" ? (
+          <Link href={`/listings/${typed.listing_id}/buy`} className="text-sm text-primary underline">
+            Continue to payment
+          </Link>
+        ) : null}
+      </div>
       <p>
         <Link href="/orders" className="text-sm text-primary underline">
           Back to orders

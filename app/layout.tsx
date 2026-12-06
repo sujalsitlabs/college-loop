@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PageProgressBar } from "@/components/page-progress-bar";
 import { getProfile } from "@/lib/auth";
+import { getUnreadMessageCount } from "@/lib/queries";
 import { APP_NAME, CAMPUS_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const profile = await getProfile();
+  const unreadMessages = profile ? await getUnreadMessageCount(profile.id) : 0;
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -24,7 +26,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Providers>
           <PageProgressBar />
           <div className="flex min-h-screen flex-col">
-            <SiteHeader profile={profile} />
+            <SiteHeader profile={profile} unreadMessages={unreadMessages} />
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
             <SiteFooter signedIn={Boolean(profile)} />
           </div>
