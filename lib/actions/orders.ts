@@ -6,12 +6,22 @@ import { createClient } from "@/lib/supabase/server";
 import type { SellerContact } from "@/lib/types";
 
 export async function getSellerContactAction(listingId: string): Promise<SellerContact | null> {
-  await requireProfile();
+  const profile = await requireProfile();
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_seller_contact", { p_listing_id: listingId });
   if (error) return null;
-  const row = Array.isArray(data) ? data[0] : data;
-  return (row as SellerContact) ?? null;
+  const row = (Array.isArray(data) ? data[0] : data) as SellerContact | null;
+  if (!row) return null;
+
+  // Phone and email are strictly restricted to Admin only
+  if (profile.role !== "admin") {
+    return {
+      ...row,
+      phone: null,
+      email: null,
+    };
+  }
+  return row;
 }
 
 export async function startOrderAction(listingId: string) {

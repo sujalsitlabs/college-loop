@@ -38,7 +38,6 @@ export function MakeOfferDialog({
   title: string;
   price: number;
   sellerName?: string;
-  sellerPhone?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);

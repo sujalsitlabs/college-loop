@@ -9,7 +9,6 @@ import {
   Home,
   MapPin,
   MessageCircle,
-  Phone,
   QrCode,
   Shield,
   ShoppingBag,
@@ -236,14 +235,8 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                     <ChatWithSellerButton listingId={listing.id} label="Chat with Seller" />
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1">
+                  <div className="pt-1">
                     <WishlistButton listingId={listing.id} active={wishlisted} />
-                    <Button asChild variant="ghost" size="sm" className="rounded-xl text-xs text-muted-foreground gap-1">
-                      <Link href={`/listings/${listing.id}/contact`}>
-                        <Phone className="h-3.5 w-3.5" />
-                        <span>Seller Phone &amp; Details</span>
-                      </Link>
-                    </Button>
                   </div>
                 </>
               ) : profile && listing.seller_id === profile.id ? (
@@ -328,7 +321,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             </div>
 
             <p className="text-[11px] text-muted-foreground/90 italic">
-              Seller&apos;s phone number and UPI QR code are revealed securely when initiating checkout or contacting.
+              Phone numbers &amp; emails are visible only to Campus Admin. Coordinate pickup safely via Inbuilt Live Chat and pay via UPI QR.
             </p>
           </div>
         </div>

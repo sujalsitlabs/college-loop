@@ -291,8 +291,8 @@ begin
   return query
   select
     p.full_name,
-    p.phone,
-    p.email,
+    case when public.is_admin() or l.seller_id = auth.uid() then p.phone else null end,
+    case when public.is_admin() or l.seller_id = auth.uid() then p.email else null end,
     p.hostel_block,
     p.upi_id,
     p.account_holder_name

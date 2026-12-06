@@ -68,8 +68,8 @@ export type ListingWithRelations = Listing & {
 
 export type SellerContact = {
   full_name: string;
-  phone: string;
-  email: string;
+  phone: string | null;
+  email: string | null;
   hostel_block: string | null;
   upi_id: string | null;
   account_holder_name: string | null;

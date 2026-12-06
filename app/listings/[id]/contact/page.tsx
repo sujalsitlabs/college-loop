@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Phone, ShoppingBag } from "lucide-react";
+import { ShieldCheck, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChatWithSellerButton } from "@/components/chat-with-seller-button";
@@ -16,19 +16,19 @@ export default async function ContactSellerPage({ params }: { params: Promise<{ 
   const contact = await getSellerContactAction(id);
   if (!contact) redirect(`/listings/${id}`);
 
-  const tel = `tel:+91${contact.phone.replace(/\D/g, "").slice(-10)}`;
-
   return (
     <Card className="mx-auto max-w-lg rounded-2xl shadow-sm">
       <CardHeader>
-        <CardTitle>Seller Contact &amp; Live Chat</CardTitle>
+        <CardTitle>Seller Info &amp; Live Chat</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <div className="rounded-xl border border-border/70 bg-muted/30 p-4 space-y-1.5">
           <p className="text-base font-bold text-foreground">{contact.full_name}</p>
           <p className="text-muted-foreground">Hostel / stay: {contact.hostel_block || "Not shared"}</p>
-          <p className="text-muted-foreground">Phone: {contact.phone}</p>
-          <p className="text-muted-foreground">Email: {contact.email}</p>
+          <p className="pt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
+            <span>Phone &amp; email are private and visible only to Campus Admin.</span>
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2 pt-1">
@@ -41,11 +41,6 @@ export default async function ContactSellerPage({ params }: { params: Promise<{ 
             />
           )}
           <Button asChild variant="outline" className="rounded-xl gap-1.5">
-            <a href={tel}>
-              <Phone className="h-4 w-4" /> Call Seller
-            </a>
-          </Button>
-          <Button asChild variant="ghost" className="rounded-xl gap-1.5">
             <Link href={`/listings/${id}/buy`}>
               <ShoppingBag className="h-4 w-4" /> Pay with UPI
             </Link>

@@ -43,13 +43,11 @@ export function PaymentClient({
             <p className="text-lg font-semibold">{listing.title}</p>
             <p className="text-2xl font-semibold text-primary">{formatINR(listing.price)}</p>
           </div>
-          <div className="space-y-1 rounded-lg bg-muted p-3">
+          <div className="space-y-1.5 rounded-lg bg-muted p-3">
             <p>
               <strong>{contact.full_name}</strong>
               {contact.account_holder_name ? ` · A/c: ${contact.account_holder_name}` : ""}
             </p>
-            <p>Phone: {contact.phone}</p>
-            <p>Email: {contact.email}</p>
             <p>Hostel / stay: {contact.hostel_block || "Not shared"}</p>
             <p>
               UPI ID: <strong>{contact.upi_id}</strong>{" "}
@@ -63,6 +61,9 @@ export function PaymentClient({
               >
                 {copied ? "Copied" : "Copy"}
               </button>
+            </p>
+            <p className="text-xs text-muted-foreground pt-1">
+              Phone &amp; email are kept private to Admin. Use Live Chat to coordinate pickup.
             </p>
           </div>
           <p className="text-muted-foreground">
